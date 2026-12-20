@@ -10,7 +10,9 @@ with sync_playwright() as pw:
       window.hand=(pos)=>{
         x.fillStyle='black';x.fillRect(0,0,128,80)
         x.fillStyle='white'
-        if(pos)x.fillRect(pos==='left'?95:10,32,20,32)
+        if(pos==='two'){
+          x.fillRect(4,35,36,20);x.fillRect(6,17,4,18);x.fillRect(13,17,4,18)
+        }else if(pos)x.fillRect(pos==='left'?95:10,32,20,32)
       }
       hand()
       window.videoFeed=c.captureStream(24)
@@ -69,6 +71,25 @@ with sync_playwright() as pw:
            document.querySelector('#mic').textContent,document.querySelector('#answers').innerText]'''))
         raise
     assert p.evaluate("tableTest.e.s.phase==='pause'")
+    # Hold the same silhouette across a tofu-to-quiz transition.
+    p.evaluate('''()=>{
+      const t=tableTest,e=t.e
+      e.choose(e.player('bot0'));e.begin(5);t.next()
+      window.pose='two'
+    }''')
+    p.wait_for_function("document.querySelector('#senseHint').textContent==='2모'",timeout=8000)
+    for game in (3,6):
+        p.evaluate('''g=>{
+          const t=tableTest,e=t.e
+          e.choose(e.player('bot0'));e.begin(g)
+          if(g===6)e.input('bot0',{kind:'play',seq:e.s.seq,v:'2호선'})
+          t.next()
+        }''',game)
+        expected='보기 단어를 말해요' if game==3 else '역 이름을 말해요'
+        p.wait_for_function("word=>document.querySelector('#senseHint').textContent===word",arg=expected,timeout=5000)
+        p.wait_for_timeout(600)
+        assert p.inner_text('#senseHint')==expected
+        assert p.evaluate("tableTest.e.s.curPid==='me'")
     act(p,'leave')
     act(p,'home')
     assert p.evaluate("""[...audioFeed.getTracks(),...videoFeed.getTracks()].every(t=>t.readyState==='ended')""")

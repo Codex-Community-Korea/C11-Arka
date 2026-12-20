@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {feature, match, Listener, vocabulary} from '../static/speech.js'
+import {feature, match, Listener, vocabulary, resolveSpeech} from '../static/speech.js'
 
 function choices(game,g={},opts=[['x','x']]){
  return vocabulary({game,g,phase:'play',prompts:{me:opts}},'me')
@@ -60,4 +60,34 @@ test('a stalled model falls back to local word matching and discards stale audio
  assert.equal(l.read(1.49,1200).answer.word,'감자')
  l.result={time:2,id:4,pending:true}
  assert.equal(l.read(3,600),undefined)
+})
+test('a clear acoustic lead beats a conflicting forced transcript for either option',()=>{
+  for(const [word,other] of [['현실','가수'],['가수','현실']]){
+    const answer={key:word,word,cost:.39}
+    const ranked=[answer,{key:other,word:other,cost:.53}]
+    assert.equal(resolveSpeech({ranked,answer},{word:other,cost:1}),answer)
+  }
+})
+test('conflicting weak evidence cannot force an unrelated option',()=>{
+  const ranked=[{word:'현실',cost:.51},{word:'가수',cost:.59}]
+  assert.equal(resolveSpeech({ranked,answer:ranked[0]},{word:'가수',cost:1}),undefined)
+  assert.equal(resolveSpeech({ranked},{word:'두모',cost:1}),undefined)
+  assert.equal(resolveSpeech({ranked},{word:'현실',cost:1}),ranked[0])
+})
+test('Whisper can resolve a close tie only with sufficient acoustic evidence',()=>{
+  const ranked=[{word:'고수',cost:.39},{word:'가수',cost:.4}]
+  assert.equal(resolveSpeech({ranked},{word:'가수',cost:1}),ranked[1])
+  assert.equal(resolveSpeech({ranked},{word:'가수',cost:5}),undefined)
+  assert.equal(resolveSpeech({ranked:[{word:'가수',cost:.9}]},{word:'가수',cost:0}),undefined)
+})
+test('a brief clap survives trailing silence only in its original turn',()=>{
+  const l=new Listener(), block=new Float32Array(768)
+  l.bank=new Map()
+  l.focus(1,choices(0),0)
+  l.clap=1
+  for(let i=0;i<6;i++)l.push(block,i<3 ? .1 : 0,1+i*.016)
+  assert.equal(l.clap,1)
+  assert.equal(l.result,null)
+  l.focus(2,choices(0),0)
+  assert.equal(l.clap,null)
 })

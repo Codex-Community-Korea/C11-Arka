@@ -37,7 +37,7 @@ function join(){
 }
 const names = { cam: '카메라', mic: '마이크' }
 const labels = { left:'왼손', right:'오른손', bunny:'바니바니', carrot:'당근당근', clap:'박수', voice:'외침', rise:'일어서기' }
-let moves, gradeUntil = 0, reactionUntil = 0, cheerUntil = 0, lastFrame = -1
+let feedbackGame, moves, gradeUntil = 0, reactionUntil = 0, cheerUntil = 0, lastFrame = -1
 for (const word of practice) el('sampleWord').add(new Option(word,word))
 function status() {
   for (const name of Object.keys(names)) {
@@ -235,6 +235,11 @@ function poll(t, s, id, now, room, send) {
     if (panel.open) el('reaction').textContent = cam || mic ? '권한 요청 중' : '터치 모드'
     return
   }
+  const currentGame = panel.open ? 'preview' : s?.game
+  if (currentGame !== feedbackGame) {
+    feedbackGame = currentGame
+    reactionUntil = gradeUntil = 0
+  }
   let frame = {}
   if (cam?.active && video.readyState >= 2 && video.currentTime !== lastFrame) {
     lastFrame = video.currentTime
@@ -289,7 +294,7 @@ function poll(t, s, id, now, room, send) {
       }
     }
     if(listener.clap!=null && mic.ac.currentTime-listener.clap>.064){
-      if(listener.rows.length<=4 && !spoken)audio='clap'
+      if(mic.ac.currentTime-listener.clap<=.35 && listener.rows.length-listener.quiet<=4 && !spoken)audio='clap'
       listener.clap=null
     }
     if (quiet && panel.open && t>=reactionUntil) feedback('무음 · 마이크 확인',400)
@@ -297,8 +302,16 @@ function poll(t, s, id, now, room, send) {
     el('play').classList.toggle('cheer', t < cheerUntil)
   }
   const event = audio || (frame.squeeze && s?.game===7 ? 'bunny' : frame.clap ? 'clap' : frame.rise ? 'rise' : frame.edge && frame.pose)
-  if (event && t >= gradeUntil) feedback(labels[event])
-  else if (frame.fingers && t >= gradeUntil) feedback(frame.fingers + '모', 260)
+  // Camera hints must not replace a spoken option or leak into word games.
+  const preview = panel.open && t >= reactionUntil
+  const relevant = !panel.open && (
+    (event==='clap' && [0,8].includes(s?.game)) ||
+    (event==='rise' && s?.game===2) ||
+    (['left','right'].includes(event) && s?.game===4) ||
+    (['bunny','carrot'].includes(event) && s?.game===7))
+  if (!spoken && event && (preview || relevant) && t >= gradeUntil) feedback(labels[event])
+  else if (!spoken && frame.fingers && (preview || (!panel.open && s?.game===5)) && t >= gradeUntil)
+    feedback(frame.fingers + '모', 260)
   else if (t >= reactionUntil && panel.open)
     el('reaction').textContent = cam?.vision?.frames < 14 ? '잠시 멈춰 주세요' : '동작을 시험해 보세요'
   if (panel.open || !s || s.phase !== 'play' || !s.prompts[id]?.length) {

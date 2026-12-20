@@ -97,7 +97,7 @@ export function vocabulary(s,id){
     default:return []
   }
 }
-export function match(rows,choices,bank,custom=new Map()){
+function rank(rows,choices,bank,custom){
   if(rows.length<6||!choices.length)return
   const results=[]
   const score=word=>{
@@ -112,14 +112,30 @@ export function match(rows,choices,bank,custom=new Map()){
   for(const [key,word] of choices)results.push({key,word,cost:score(word)})
   results.sort((a,b)=>a.cost-b.cost)
   const pick=results[0]
-  if(pick.cost>.61||results[1]?.cost-pick.cost<.018)return
+  if(pick.cost>.61||results[1]?.cost-pick.cost<.018)return {ranked:results}
   // With one legal action, still compare against competing spoken words.
   if(choices.length===1){
     const num=parseInt(pick.word)
     const rivals=Number.isFinite(num)?[1,2,3,4,5,num-1,num+1].map(String):practice
     if(rivals.some(w=>w!==pick.word&&score(w)<pick.cost-.015))return
   }
-  return pick
+  return {ranked:results,answer:pick}
+}
+export function match(rows,choices,bank,custom=new Map()){
+  return rank(rows,choices,bank,custom)?.answer
+}
+
+// Whisper is constrained to the displayed choices, so even a poor recording
+// can yield a plausible word. Require acoustic support for a substitution.
+export function resolveSpeech(r,data){
+  const [best,second]=r.ranked
+  const candidate=r.ranked.find(item=>item.word===data.word)
+  if(!candidate || !Number.isFinite(data.cost) || data.cost>=3)return r.answer
+  const gap=second ? second.cost-best.cost : Infinity
+  if(r.answer && (best.cost<=.33 || (best.cost<=.48 && gap>=.07)))return r.answer
+  if(candidate.cost<=.61 && candidate.cost-best.cost<=.035)return candidate
+  // Conflicting weak evidence: invite another attempt instead of guessing.
+  return undefined
 }
 
 // Only utterances wholly inside the current prompt can produce an answer.
@@ -149,12 +165,7 @@ export class Listener {
         const r=this.result
         if(!r||r.id!==data.id)return
         r.pending=false
-        const choice=this.choices.find(([,word])=>word===data.word)
-        // Constrained decoding can force a word even for room noise. Keep
-        // strong acoustic matches and never substitute a low-confidence guess.
-        if(choice && data.cost<3 && (!r.answer||r.answer.cost>.33)){
-          r.answer={key:choice[0],word:choice[1]}
-        }
+        r.answer=resolveSpeech(r,data)
       }
     }catch{fallback()}
   }
@@ -207,10 +218,14 @@ export class Listener {
     const rows=this.rows.slice(0,n)
     const ok=this.levels.filter(v=>v>=Math.max(.009,this.peak*.095)).length>=6
     const blocks=this.blocks
+    // A short clap can end between render frames. Preserve it only within
+    // this prompt; focus() still clears all pending inputs on a turn change.
+    const clap=n<=4?this.clap:null
     this.reset()
+    this.clap=clap
     if(!ok)return
-    const r=this.result={rows,time,answer:match(rows,this.choices,this.bank,this.custom)}
-    if(!this.ready || this.busy || blocks.length!==n+pause)return
+    const r=this.result={rows,time,...rank(rows,this.choices,this.bank,this.custom)}
+    if(!r.ranked || !this.ready || this.busy || blocks.length!==n+pause)return
     const pcm=new Float32Array(Math.round(blocks.length*blocks[0].length*16000/this.rate))
     let i=0
     for(const block of blocks)for(let j=0;j<block.length;j++){
