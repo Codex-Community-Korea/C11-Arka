@@ -22,11 +22,13 @@ def fetch(relative, expected):
             raise ValueError(f"{relative} 파일이 배포본과 다릅니다. 기존 파일을 보존했습니다.")
         return
     url = BASE + ("download/" + path.name if relative.startswith("submissions/") else relative)
-    request = Request(url, headers={"User-Agent": "SulgameSetup/1.2"})
+    if relative.startswith("submissions/"):
+        url += "?v=" + expected[:12]
+    request = Request(url, headers={"User-Agent": "SulgameSetup/1.5"})
     for attempt in range(3):
         try:
             with urlopen(request, timeout=45) as response:
-                data = response.read(8 * 1024 * 1024)
+                data = response.read(40 * 1024 * 1024)
             if hashlib.sha256(data).hexdigest() != expected:
                 raise ValueError(f"{relative} 다운로드 검증 실패")
             break

@@ -14,3 +14,7 @@ static/models/*.glb
 static/sounds/*.mp3
 static/chants/*.mp3
 static/vendor/*.woff2
+static/voice-bank.json
+static/vendor/ggml-tiny-q5_1.bin
+static/vendor/whisper-tiny.js
+static/vendor/whisper-tiny.wasm

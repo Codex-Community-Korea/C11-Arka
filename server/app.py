@@ -67,6 +67,8 @@ def android_links():
 
 @app.get("/download/Sulgame-1.2.apk")
 @app.get("/download/Sulgame-1.3.apk")
+@app.get("/download/Sulgame-1.4.apk")
+@app.get("/download/Sulgame-1.5.apk")
 def android_download(request: Request):
     apk = ROOT / "submissions" / request.url.path.rsplit("/", 1)[-1]
     return FileResponse(apk, media_type="application/vnd.android.package-archive", filename=apk.name)

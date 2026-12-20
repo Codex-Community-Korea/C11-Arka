@@ -36,6 +36,12 @@
   "static/sounds/words.mp3": "9eb24c5c907e845d81a22eaa5dc8c55dee9b2553725d328517fc28c1a5b10c08",
   "static/vendor/BagelFatOne.woff2": "489e91f44d5a0c3760bd99aca7a53ef14306f8d5ca1132296cc02eb9a348206d",
   "static/vendor/title.woff2": "80daaf0966f6d255ba2d6b12e7a18bd3812a79e50c25d9c385a75e0c0706358e",
+  "static/voice-bank.json": "b7cd96174292b6b596c7520282b58163b40d6928142eb47df29784d623926119",
   "submissions/Sulgame-1.2.apk": "cdd60245a5d1061bfe11d2a16d0948ed5093d2cf24c3ee0feee37e6465598469",
-  "submissions/Sulgame-1.3.apk": "fe476d86fdba259b20212dda6d8826901d6577c8082341746dc06304c95320f8"
+  "submissions/Sulgame-1.3.apk": "fe476d86fdba259b20212dda6d8826901d6577c8082341746dc06304c95320f8",
+  "submissions/Sulgame-1.4.apk": "ae7680409e4a2379c9285296387fcf92e7c4de322874fd7afcc36d75dbd0d457",
+  "submissions/Sulgame-1.5.apk": "bdb7adb2143258bd90a8b40a4201591772d0e72ac4b3b9bd0786f29f2de97b1d",
+  "static/vendor/ggml-tiny-q5_1.bin": "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
+  "static/vendor/whisper-tiny.js": "48d9594c04f7497e041f5e476553f255f2547a627b3b1e53825daa11542ec726",
+  "static/vendor/whisper-tiny.wasm": "b27cccd23e8a987838d845f84d18cbb9b491a955083dc8dd6e3fc879607006d8"
 }

@@ -156,7 +156,10 @@ el('doors').innerHTML = levels
   )
   .join('')
 el('lobby').append($('#hall h1').cloneNode(true))
-el('controls').prepend(el('pocket'))
+const tools = document.createElement('div')
+tools.id = 'playTools'
+tools.append(el('senseHint'), el('pocket'))
+el('controls').prepend(tools)
 function enter(i) {
   if (phase !== 'lobby') return
   phase = 'door'
@@ -512,6 +515,7 @@ function waiting() {
 }
 function mount() {
   phase = 'play'
+  sensors.join()
   seated = false
   loadingSince = performance.now()
   show('preparing', true)
@@ -955,6 +959,7 @@ function draw(t, dt, uiOnly = false) {
                       : nextRabbit
                         ? avatar(nextRabbit.role)
                         : '') +
+                      (active && (s.game===1 || (nextRabbit && opts.length>1)) ? '<span class="sayNumber">'+(i+1)+'번</span>' : '') +
                       esc(label) +
                       (hint ? ' 📚' : ''),
                     cue
@@ -1131,6 +1136,9 @@ function loop(t) {
   if (key && performance.now() >= heldUntil) {
     const button = $$('#answers [data-do=answer]').find(b => b.dataset.v === key && Number(b.dataset.seq) === s.seq)
     if (button && !button.disabled) button.click()
+    else if (!button && s.game===4 && s.g.stage==='floor' && s.prompts[myId]?.some(([v])=>v===key)) {
+      input({kind:'play',seq:s.seq,v:key})
+    }
   }
   roomSound(phase === 'play' && !saved, s?.g?.chant || s?.phase === 'play', s?.level ?? 1)
   music(phase !== 'play')

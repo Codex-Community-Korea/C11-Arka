@@ -3,6 +3,12 @@ package uk.ai_ve.sulgame;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.net.Uri;
+import android.provider.Settings;
+import java.util.ArrayDeque;
+import java.util.LinkedHashSet;
+import static android.Manifest.permission.CAMERA;
+import static android.Manifest.permission.RECORD_AUDIO;
+import static android.content.pm.PackageManager.PERMISSION_GRANTED;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -40,45 +46,89 @@ public final class Game extends Activity {
     private AlertDialog offline;
 
     private static boolean allowed(Uri uri) {
-        return "https".equals(uri.getScheme()) && "sulgame.ai-ve.uk".equals(uri.getAuthority());
+        return uri != null && "https".equals(uri.getScheme()) && uri.getUserInfo() == null
+            && ("sulgame.ai-ve.uk".equals(uri.getEncodedAuthority())
+                || "sulgame.ai-ve.uk:443".equals(uri.getEncodedAuthority()));
     }
 
+    private final ArrayDeque<PermissionRequest> captures = new ArrayDeque<>();
     private PermissionRequest pending;
-    private int requestId;
+    private static final int SETUP = 41, CAPTURE = 42;
+    private boolean asking;
 
-    private void requestCapture(PermissionRequest request) {
-        String[] resources = request.getResources();
-        if (pending != null || resources.length != 1 || !allowed(request.getOrigin())
-                || game.getUrl() == null || !allowed(Uri.parse(game.getUrl()))) {
-            request.deny();
-            return;
-        }
-        String permission;
-        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0]))
-            permission = android.Manifest.permission.CAMERA;
-        else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]))
-            permission = android.Manifest.permission.RECORD_AUDIO;
-        else {
-            request.deny();
-            return;
-        }
-        if (checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
-            request.grant(resources);
-        } else {
-            pending = request;
-            requestPermissions(new String[]{permission}, ++requestId);
-        }
+    private boolean trusted(PermissionRequest request) {
+        return !isFinishing() && !isDestroyed() && allowed(request.getOrigin())
+            && game.getUrl() != null && allowed(Uri.parse(game.getUrl()));
+    }
+    private String permission(String resource) {
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) return CAMERA;
+        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) return RECORD_AUDIO;
+        return null;
     }
 
+    // Android only presents one runtime permission sheet at a time.
+    private void nextCapture() {
+        while (!asking && !captures.isEmpty()) {
+            PermissionRequest request = captures.removeFirst();
+            String[] resources = request.getResources();
+            boolean valid = trusted(request) && resources.length > 0;
+            LinkedHashSet<String> missing = new LinkedHashSet<>();
+            for (String res : resources) {
+                String name = permission(res);
+                if (name == null) valid = false;
+                else if (checkSelfPermission(name) != PERMISSION_GRANTED) missing.add(name);
+            }
+            if (!valid) request.deny();
+            else if (missing.isEmpty()) request.grant(resources);
+            else {
+                pending = request;
+                asking = true;
+                requestPermissions(missing.toArray(new String[0]), CAPTURE);
+            }
+        }
+    }
+    private void appSettings() {
+        startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.parse("package:" + getPackageName())));
+    }
+    private void explainPermissions() {
+        if (isFinishing() || isDestroyed()) return;
+        new AlertDialog.Builder(this)
+            .setTitle("실감 모드 권한 확인")
+            .setMessage("앱 설정에서 권한을 열고 카메라와 마이크 중 사용할 장치를 허용해 주세요. 돌아와 실감 모드에서 다시 켤 수 있어요.")
+            .setPositiveButton("앱 설정 열기", (d,w) -> appSettings())
+            .setNegativeButton("터치로 계속", null).show();
+    }
+    private void offerSetup() {
+        if (getPreferences(MODE_PRIVATE).getBoolean("offered15", false)
+            || (checkSelfPermission(CAMERA) == PERMISSION_GRANTED
+                && checkSelfPermission(RECORD_AUDIO) == PERMISSION_GRANTED)) return;
+        new AlertDialog.Builder(this)
+            .setTitle("실감 모드를 준비할까요?")
+            .setMessage("카메라로 손동작을, 마이크로 구호와 박수를 인식해요. 허용한 뒤 홈의 실감 모드에서 켤 장치를 선택하세요.")
+            .setPositiveButton("권한 요청", (d,w) -> {
+                asking = true;
+                requestPermissions(new String[]{CAMERA, RECORD_AUDIO}, SETUP);
+            })
+            .setNegativeButton("나중에", null)
+            .setOnDismissListener(d -> getPreferences(MODE_PRIVATE).edit().putBoolean("offered15", true).apply())
+            .show();
+    }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
-        if (pending == null || code != requestId) return;
+        if (code != SETUP && code != CAPTURE) return;
+        asking = false;
         PermissionRequest request = pending;
         pending = null;
-        if (results.length == 1 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
-                && game.getUrl() != null && allowed(Uri.parse(game.getUrl())) && !isFinishing())
-            request.grant(request.getResources());
-        else request.deny();
+        boolean ok = results.length > 0;
+        for (int result : results) ok &= result == PERMISSION_GRANTED;
+        if (code == CAPTURE && request != null) {
+            for (String res : request.getResources()) ok &= checkSelfPermission(permission(res)) == PERMISSION_GRANTED;
+            if (ok && trusted(request)) request.grant(request.getResources());
+            else request.deny();
+        }
+        nextCapture();
+        if (!ok && !asking && (request != null || code == SETUP)) explainPermissions();
     }
 
     private void failed() {
@@ -108,7 +158,7 @@ public final class Game extends Activity {
             });
         }
         WebSettings settings = game.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.3");
+        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.5");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -116,14 +166,19 @@ public final class Game extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         game.setWebChromeClient(new WebChromeClient(){
             @Override public void onPermissionRequest(PermissionRequest request) {
-                requestCapture(request);
+                captures.addLast(request);
+                nextCapture();
             }
             @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                captures.remove(request);
                 if (pending == request) pending = null;
             }
         });
         game.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (request.hasGesture() && request.isForMainFrame()
+                    && "sulgame:permissions".equals(request.getUrl().toString())
+                    && view.getUrl() != null && allowed(Uri.parse(view.getUrl()))) appSettings();
                 return !allowed(request.getUrl());
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
@@ -136,6 +191,7 @@ public final class Game extends Activity {
         setContentView(surface);
         entry = invitation(getIntent());
         game.loadUrl(entry);
+        offerSetup();
     }
 
     @Override public void onWindowFocusChanged(boolean focused) {
@@ -166,6 +222,7 @@ public final class Game extends Activity {
         setContentView(new View(this));
         if (pending != null) pending.deny();
         pending = null;
+        while (!captures.isEmpty()) captures.removeFirst().deny();
         game.destroy();
         super.onDestroy();
     }

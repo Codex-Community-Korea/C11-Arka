@@ -12,7 +12,7 @@
 <script type="module">
  // Give the whole game a landscape viewport, including dialogs and WebGL.
  // Keep the same browsing context across rotations so the socket stays open.
- if (window === top && (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1)) {
+ if (window === top && !/SulgameApp\//.test(navigator.userAgent) && (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1)) {
    const frame = document.createElement('iframe')
    frame.title = '술게임의 밤'
    frame.id = 'landscape'
@@ -36,7 +36,7 @@
  <div class="notice"><strong>19세 이상 이용가</strong><span>이 게임은 음주를 조장하지 않습니다.</span></div>
 </main>
 <header id="nav">
- <a id="apk" href="/download/Sulgame-1.3.apk" download="Sulgame-1.3.apk" aria-label="Android APK 다운로드">
+ <a id="apk" href="/download/Sulgame-1.5.apk?v=6" download="Sulgame-1.5.apk" aria-label="Android APK 다운로드">
   <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APK 다운로드
  </a>
  <nav>
@@ -84,7 +84,7 @@
 </section>
 <dialog id="sense" aria-labelledby="senseTitle">
  <div class="top"><h2 id="senseTitle">실감 모드</h2><button class="close" aria-label="닫기">×</button></div>
- <p>마이크 소리는 기기 안에서만 감지해요. 일반 게임 영상은 저장하지 않아요.</p>
+ <p>설정한 장치는 게임 입장 시 자동 연결돼요. 음성은 기기 안에서만 처리해요.</p>
  <label class="shareChoice"><input type="checkbox" id="shareCam">멀티 경기 중 같은 방 사람들에게 내 카메라 영상 공유</label>
  <div class="sensors">
   <div>
@@ -98,13 +98,19 @@
   <div>
    <button class="secondary" id="cam" aria-pressed="false">카메라 켜기</button>
    <button class="secondary" id="mic" aria-pressed="false">마이크 켜기</button>
-   <button id="resetPose" disabled>기준 자세 다시 잡기</button>
-   <p>기기를 고정하고 손을 내려 주세요. 마이크를 쓸 때는 이어폰을 권장해요.</p>
+   <div class="deviceOptions"><button id="resetPose" disabled>기준 자세 다시 잡기</button>
+    <a href="sulgame:permissions" hidden id="appSettings">앱 권한 설정</a>
+   </div>
+   <div id="tune" hidden>
+    <select id="sampleWord" aria-label="연습할 구호"></select>
+    <button id="sampleVoice" class="secondary">내 발음 등록</button>
+   </div>
+   <p id="micTip">기기를 고정하고 손을 내려 주세요. 이어폰을 권장해요.</p>
   </div>
  </div>
  <div id="senseError" role="status"></div>
- <p>딸기·369는 박수, 눈치게임은 일어서기나 외치기. 나머지 동작은 내 차례에 안내해요. 터치도 언제든 가능해요.</p>
- <div class="senseActions"><button class="secondary">터치만 사용</button><button class="primary">계속하기</button></div>
+ <p>마이크를 켜고 구호나 보기를 말해 보세요. 박수와 터치도 가능해요.</p>
+ <div class="senseActions"><button class="secondary">터치만 사용</button><button class="primary">설정 완료</button></div>
 </dialog>
 <dialog id="dialog" aria-labelledby="heading"></dialog>
 <div role="status" id="toast" hidden></div>

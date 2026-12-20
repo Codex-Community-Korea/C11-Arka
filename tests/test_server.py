@@ -168,11 +168,11 @@ def test_android_links_and_installer(client, tmp_path, monkeypatch):
     assert target["package_name"] == "uk.ai_ve.sulgame"
     assert len(target["sha256_cert_fingerprints"][0].split(":")) == 32
     # A clean checkout can run unit tests offline, before first launch.
-    if not (api.ROOT / "submissions/Sulgame-1.3.apk").is_file():
+    if not (api.ROOT / "submissions/Sulgame-1.5.apk").is_file():
         monkeypatch.setattr(api, "ROOT", tmp_path)
         (tmp_path / "submissions").mkdir()
-        (tmp_path / "submissions/Sulgame-1.3.apk").write_bytes(b"PK-test")
-    apk = client.get("/download/Sulgame-1.3.apk")
+        (tmp_path / "submissions/Sulgame-1.5.apk").write_bytes(b"PK-test")
+    apk = client.get("/download/Sulgame-1.5.apk")
     assert apk.status_code == 200 and apk.content.startswith(b"PK")
     assert "attachment" in apk.headers["content-disposition"]
     assert client.get("/download/Arka-Final.pdf").status_code == 404
