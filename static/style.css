@@ -1781,6 +1781,12 @@ dialog.room { width:min(94vw,650px); }
 .senseActions { grid-template-columns:1fr 1.25fr; }
 #sense button:not(.close) { width:100%; margin:0; min-height:38px; }
 .sensors button + button { margin-top:6px !important; }
+.senseOpen {
+  background: #140f0b;
+  color: #fff7e6;
+  border-color: #aa916e;
+  backdrop-filter: none;
+}
 #sense [aria-pressed=true], .senseOpen.live { color:var(--gold); border-color:var(--gold); }
 .senseOpen.live:before { content:"●"; color:#81de9e; font-size:11px; }
 #resetPose { background:none; text-decoration:underline; font-size:13px; }
