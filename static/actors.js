@@ -364,7 +364,7 @@ function arm(bone, side, s, scale) {
   const thumb = bone('finger1-1_' + side)
   const shoulder = upper.position.clone(),
     slide = vec()
-  return (target, tilt, curl, point, roll, lift, grip, twist, stack) => {
+  return (target, tilt, curl, point, roll, lift, grip, twist, stack, bentArm = 0) => {
     upper.position.copy(shoulder)
     upper.position.y += lift * 0.22
     upper.position.z += lift * 0.17
@@ -387,6 +387,7 @@ function arm(bone, side, s, scale) {
       -1 + lift * 0.18,
       -0.5 + (grip ? Math.abs(grip.x) * 1.56 : 0),
     )
+    if (bentArm) pole.lerp(slide.set(s * 1.4, -bentArm, 0.12), Math.abs(bentArm))
     pole.addScaledVector(delta, -pole.dot(delta)).normalize()
     elbow
       .copy(delta)
@@ -698,16 +699,16 @@ export async function actor(role, seat) {
         const palm = palms[i]
         const stacking = palm?.weight || 0
         const moving = Math.max(stacking, action) * (1 - drink) * live
+        const crook = (i ? -1 : 1) * (1 - 2 * ease(age, 183, 310))
         if (stacking) target.lerp(rest.set(palm.x, palm.y, palm.z), moving)
         else if (gesture === 'bunny') {
           target.lerp(
-            rest.set(s * (0.32 - 0.14 * doubleBeat), 1.32 + 0.13 * doubleBeat, 0.91 - 0.22 * doubleBeat),
+            rest.set(s * (0.35 - 0.11 * doubleBeat), 1.23 + 0.08 * doubleBeat, 0.92 - 0.29 * doubleBeat),
             moving,
           )
         } else if (gesture === 'carrot') {
-          // Two alternating fist pumps beside the cheeks.
-          const pump = i === 0 ? pulse(age, 0, 112, 150, 305) : pulse(age, 225, 350, 420, 590)
-          target.lerp(rest.set(s * (0.62 + 0.14 * pump), 1.1 + 0.66 * pump, 0.76 + 0.15 * pump), moving)
+          // Opposed right angles. Swap the raised and lowered arms on the second beat.
+          target.lerp(rest.set(s * 1.02, 1.12 + 0.75 * crook, 0.53), moving)
         } else if (gesture === 'send') {
           const extension = 1.28 + 0.31 * doubleBeat
           target.lerp(
@@ -743,7 +744,7 @@ export async function actor(role, seat) {
           ),
           T.MathUtils.lerp(
             bend,
-            stacking ? 0.08 : gesture === 'carrot' ? 1.34 : 0.19 + 0.68 * doubleBeat,
+            stacking ? 0.08 : gesture === 'carrot' ? 1.34 : 0.09 + 1.27 * doubleBeat,
             moving,
           ),
           holding ? 0 : Math.max(reach, role === 1 ? cheer : 0),
@@ -756,6 +757,7 @@ export async function actor(role, seat) {
           holding ? cup.quaternion : null,
           holding ? toss * swing : twist,
           stacking ? moving : 0,
+          gesture === 'carrot' ? crook * moving : 0,
         )
       }
       return drink + lean + raiseCup > 0.09

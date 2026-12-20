@@ -1,3 +1,4 @@
+import { sensors } from './sensors.js'
 import {
   chants,
   lineAnswerAt,
@@ -230,6 +231,7 @@ function back() {
   dialog.close()
 }
 function home(reason) {
+  sensors.stop()
   stopCalls()
   stopChant()
   formToken++
@@ -401,6 +403,7 @@ function connect() {
       myId = m.id
       invitationQR = m.qr || null
     }
+    if (m.type === 'camera' && phase === 'play' && !saved) sensors.receive(m,room)
     if (m.type === 'room') {
       room = m
       state.level = m.level ?? state.level
@@ -600,6 +603,7 @@ function targets(kind, slot) {
 function end() {
   if (saved) return
   saved = true
+  sensors.stop()
   stopCalls()
   stopChant()
   const all = s.players.filter((p) => !p.left).sort((a, b) => b.score - a.score)
@@ -1101,6 +1105,9 @@ function draw(t, dt, uiOnly = false) {
   }
   if (s.phase === 'end') end()
 }
+function relayCamera(frame) {
+  if (socket && (!frame || socket.bufferedAmount < 16000)) send({type:'camera',frame})
+}
 function loop(t) {
   const dt = Math.max(0, t - lastFrame)
   lastFrame = t
@@ -1117,6 +1124,13 @@ function loop(t) {
       else s.now = t
     }
     if (s) draw(t, dt)
+  }
+  const key = sensors.poll(t, phase === 'play' && !saved && !dialog.open && !me()?.ko ? s : null,
+    myId, engine ? s?.now : s?.now + Math.max(0, t - received) + rtt * 0.35,
+    phase === 'play' && !saved && s && !s.g.loading ? room : null, relayCamera)
+  if (key && performance.now() >= heldUntil) {
+    const button = $$('#answers [data-do=answer]').find(b => b.dataset.v === key && Number(b.dataset.seq) === s.seq)
+    if (button && !button.disabled) button.click()
   }
   roomSound(phase === 'play' && !saved, s?.g?.chant || s?.phase === 'play', s?.level ?? 1)
   music(phase !== 'play')

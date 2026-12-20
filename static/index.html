@@ -16,6 +16,7 @@
    const frame = document.createElement('iframe')
    frame.title = '술게임의 밤'
    frame.id = 'landscape'
+   frame.allow = "camera 'self'; microphone 'self'"
    const url = new URL(location.href)
    url.searchParams.set('view','landscape')
    frame.src = url
@@ -35,10 +36,11 @@
  <div class="notice"><strong>19세 이상 이용가</strong><span>이 게임은 음주를 조장하지 않습니다.</span></div>
 </main>
 <header id="nav">
- <a id="apk" href="/download/Sulgame-1.2.apk" download="Sulgame-1.2.apk" aria-label="Android APK 다운로드">
+ <a id="apk" href="/download/Sulgame-1.3.apk" download="Sulgame-1.3.apk" aria-label="Android APK 다운로드">
   <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APK 다운로드
  </a>
  <nav>
+  <button class="senseOpen">실감 모드</button>
   <button data-do="rank" aria-label="랭킹" title="랭킹"><svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8Z M6 5H2q0 7 6 7M18 5h4q0 7-6 7M12 15v5M7 21h10"/></svg><span>랭킹</span></button>
   <button data-do="help" aria-label="게임 방법" title="게임 방법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.2"/></svg><span>게임 방법</span></button>
   <button data-do="sound" class="sound" aria-label="소리"></button>
@@ -51,14 +53,19 @@
   <button data-do="leave" aria-label="나가기" title="나가기">‹</button>
   <b id="round"></b><strong id="game"></strong>
   <div class="spacer"></div>
+  <button class="senseOpen" aria-label="실감 모드">실감</button>
   <button data-do="view" id="view">전체 보기</button>
   <button data-do="sound" class="sound" aria-label="소리"></button>
   <button data-do="store" id="store">🛒 상점</button>
  </header>
+ <aside id="cameras" hidden aria-label="실감 모드 카메라">
+  <div id="selfCam" hidden><svg viewBox="0 0 128 80"><path/></svg><b></b><span></span></div>
+ </aside>
  <aside id="roster"></aside>
  <div id="callout"></div>
  <div id="pocket"></div>
  <footer id="controls">
+  <output id="senseHint" hidden></output>
   <div id="prompt"></div>
   <div id="timing"><i></i></div>
   <div id="beats" hidden></div>
@@ -75,6 +82,30 @@
   <button data-do="home">나가기</button>
  </div>
 </section>
+<dialog id="sense" aria-labelledby="senseTitle">
+ <div class="top"><h2 id="senseTitle">실감 모드</h2><button class="close" aria-label="닫기">×</button></div>
+ <p>마이크 소리는 기기 안에서만 감지해요. 일반 게임 영상은 저장하지 않아요.</p>
+ <label class="shareChoice"><input type="checkbox" id="shareCam">멀티 경기 중 같은 방 사람들에게 내 카메라 영상 공유</label>
+ <div class="sensors">
+  <div>
+   <div class="mirror">
+    <video playsinline muted autoplay hidden></video>
+    <span>손은 화면 양옆에<br>얼굴은 가운데에</span>
+    <output id="reaction" aria-live="polite">터치 모드</output>
+   </div>
+   <meter id="loud" min="0" max="1" value="0" aria-label="마이크 음량"></meter>
+  </div>
+  <div>
+   <button class="secondary" id="cam" aria-pressed="false">카메라 켜기</button>
+   <button class="secondary" id="mic" aria-pressed="false">마이크 켜기</button>
+   <button id="resetPose" disabled>기준 자세 다시 잡기</button>
+   <p>기기를 고정하고 손을 내려 주세요. 마이크를 쓸 때는 이어폰을 권장해요.</p>
+  </div>
+ </div>
+ <div id="senseError" role="status"></div>
+ <p>딸기·369는 박수, 눈치게임은 일어서기나 외치기. 나머지 동작은 내 차례에 안내해요. 터치도 언제든 가능해요.</p>
+ <div class="senseActions"><button class="secondary">터치만 사용</button><button class="primary">계속하기</button></div>
+</dialog>
 <dialog id="dialog" aria-labelledby="heading"></dialog>
 <div role="status" id="toast" hidden></div>
 </body></html>

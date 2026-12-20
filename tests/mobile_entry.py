@@ -18,7 +18,7 @@ def run(browser):
     p.screenshot(path=OUT/"portrait.jpg")
     with p.expect_download() as dl:
         frame.locator("#apk").tap()
-    assert dl.value.suggested_filename=="Sulgame-1.2.apk"
+    assert dl.value.suggested_filename=="Sulgame-1.3.apk"
     assert dl.value.path().read_bytes().startswith(b"PK")
     frame.locator('.door').first.tap()
     frame.locator('#count').select_option('1')

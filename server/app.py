@@ -16,9 +16,10 @@ from urllib.parse import urlsplit
 
 import qrcode
 from qrcode.image.svg import SvgPathImage
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
+from . import take
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,7 @@ app.mount("/static", StaticFiles(directory=STATIC))
 alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 files = [p for p in sorted(STATIC.rglob("*")) if p.is_file()]
 version = hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()[:12]
+take.install(app, STATIC, DB.parent / "takes", version)
 imports = {
     "/static/"
     + str(f.relative_to(STATIC)): "/static/"
@@ -64,8 +66,9 @@ def android_links():
 
 
 @app.get("/download/Sulgame-1.2.apk")
-def android_download():
-    apk = ROOT / "submissions" / "Sulgame-1.2.apk"
+@app.get("/download/Sulgame-1.3.apk")
+def android_download(request: Request):
+    apk = ROOT / "submissions" / request.url.path.rsplit("/", 1)[-1]
     return FileResponse(apk, media_type="application/vnd.android.package-archive", filename=apk.name)
 
 
@@ -140,7 +143,7 @@ class Room:
     players: dict = field(default_factory=dict)
     locked: bool = False
 
-    async def send(self, data, only=None):
+    async def send(self, data, only=None, exclude=None):
         async def deliver(sock):
             try:
                 await asyncio.wait_for(sock.send_json(data), 2)
@@ -151,7 +154,7 @@ class Room:
             *(
                 deliver(s)
                 for key, s in list(self.peers.items())
-                if only is None or key == only
+                if key != exclude and (only is None or key == only)
             )
         )
 
@@ -180,6 +183,23 @@ async def end(ws):
 async def reject(ws, reason):
     await ws.send_json({"type": "error", "message": reason})
     await end(ws)
+
+
+def valid_preview(jpg):
+    if not jpg.startswith(b"\xff\xd8") or not jpg.endswith(b"\xff\xd9"):
+        return False
+    i = 2
+    while i + 10 < len(jpg) and jpg[i] == 255:
+        marker = jpg[i + 1]
+        size = int.from_bytes(jpg[i + 2:i + 4], "big")
+        if size < 2 or i + 2 + size > len(jpg):
+            return False
+        if marker in (192, 194):
+            return size >= 11 and jpg[i + 4:i + 9] == bytes([8, 0, 80, 0, 128])
+        if marker not in (196, 219, 221, 254) and not 224 <= marker <= 239:
+            return False
+        i += 2 + size
+    return False
 
 
 @app.websocket("/ws")
@@ -228,6 +248,7 @@ async def relay(ws: WebSocket):
         await room.roster()
         stamp = time.monotonic()
         count = 0
+        last_camera = 0.0
         while rooms.get(code) is room:
             msg = await ws.receive_json()
             if not isinstance(msg, dict):
@@ -268,6 +289,21 @@ async def relay(ws: WebSocket):
                 await room.send(
                     {"type": "input", "from": pid, "data": msg.get("data")}, room.host
                 )
+            elif kind == "camera" and room.locked:
+                # Only tiny, fixed-size canvas JPEGs. No client identity, URL,
+                # sound, or persistent frame state is accepted from the sender.
+                frame = msg.get("frame")
+                if frame is not None:
+                    if now - last_camera < 0.14 or not isinstance(frame, str) or len(frame) > 12000:
+                        continue
+                    last_camera = now
+                    try:
+                        jpg = base64.b64decode(frame, validate=True)
+                    except ValueError:
+                        continue
+                    if not valid_preview(jpg):
+                        continue
+                await room.send({"type": "camera", "from": pid, "frame": frame}, exclude=pid)
             elif kind == "leave":
                 break
     except (WebSocketDisconnect, OSError, RuntimeError, TimeoutError):

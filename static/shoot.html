@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>술게임의 밤 · 한 판 촬영</title>
+<link rel="icon" href="/static/art/cheers.svg">
+<style>
+@font-face{font-family:Night;src:url(/static/vendor/BagelFatOne.woff2)}
+*{box-sizing:border-box}
+body{margin:0;background:#100f10;color:#fff;font:600 clamp(14px,2.4vw,20px)/1.5 'Malgun Gothic',sans-serif;text-align:center;word-break:keep-all}
+main{height:100dvh;position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#170c08bb,#000e),url(/static/art/doors.webp) center/cover}
+article{max-width:680px;padding:16px}
+h1{font:normal clamp(32px,6vw,60px)/1.1 Night,sans-serif;color:#ffcc6b;margin:10px}
+button{border:0;padding:12px 24px;border-radius:12px;background:#ffce67;color:#19120e;font:inherit;cursor:pointer}
+button:disabled{opacity:.55}
+small{color:#ffd999}
+#stage{position:absolute;inset:0;background:#100f10}
+#screen{height:100%;width:min(100vw,160dvh);position:relative;margin:auto}
+video,svg{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:fill;transform:scaleX(-1)}
+svg{fill:none;stroke:#ffdb78;stroke-dasharray:3 2;stroke-width:.85;filter:drop-shadow(0 1px 2px black)}
+#tip{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);white-space:nowrap;background:#100c0cd9;border-radius:14px;padding:5px 18px;font-size:clamp(17px,3.6vw,36px)}
+#tip strong{color:#ffe091}
+#exit{position:absolute;top:10px;right:12px;font-size:14px;color:white;background:#171210dd;padding:8px 14px}
+#flag{position:absolute;top:10px;left:12px;background:#a82d20;padding:4px 10px;border-radius:6px;font-size:14px}
+#progress{position:absolute;inset:auto 0 0;height:5px;background:#ffce67;transform-origin:left}
+#start{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);white-space:nowrap}
+#level{position:absolute;left:12px;top:48px;width:140px;height:15px}#start:disabled{opacity:1;background:#14110fee;color:#ffdc89}#score{position:absolute;right:4%;top:35%;color:#ffdc69;text-shadow:0 2px 5px black;font:32px Night,sans-serif}
+[hidden]{display:none!important}
+</style>
+<main>
+ <article>
+  <small>술게임의 밤　/　19세 이상</small>
+  <h1>몸으로 한 판!</h1>
+  <p id="info">휴대폰을 가로로 세우고 상반신과 두 손이 보이게 맞춰 주세요.<br>점선을 따라 박수 치고, 손을 올리고, 구호를 외쳐 보세요.</p>
+  <p id="privacy">녹화 시작을 누르면 약 40초 동안 본인 영상과 소리를 녹화해요.<br>끝나면 트레일러 편집용 비공개 서버에 자동 저장돼요. 다른 사람은 화면에서 빼 주세요.</p>
+  <button id="go" disabled>촬영 링크 확인 중</button>
+ </article>
+ <section id="stage" hidden><div id="screen">
+   <video autoplay muted playsinline></video><svg viewBox="0 0 128 80"><path/></svg>
+   <meter id="level" min="0" max="1" value="0" aria-label="마이크 음량"></meter><div id="flag">미리보기</div><div id="tip" hidden></div><div id="score"></div>
+   <button id="start">동의하고 녹화 시작</button><button id="exit">취소</button><div id="progress"></div>
+ </div></section>
+</main>
+<script type="module" src="/static/shoot.js?v=__VERSION__"></script>
+</html>

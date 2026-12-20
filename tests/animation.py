@@ -64,11 +64,25 @@ CHECK = """async () => {
           check(w.x*sign>.4 && w.z>.5,'bunny reach '+[sign,side,w.x,w.z])
         }
       }
+      for (const kind of ['bunny','send']) {
+        for (const side of ['L','R']) {
+          const finger=node('finger3-2_'+side)
+          const bends=[130,260,380].map(age=>{
+            pose(175,{gesture:kind,gestureAge:age})
+            return Math.abs(finger.rotation.y)
+          })
+          check(bends[0]>bends[1]+.25 && bends[2]>bends[1]+.25,'two squeezes '+kind+' '+bends)
+        }
+      }
+      const elbows=()=>['L','R'].map(side=>wrist(side).y-node('lowerarm01_'+side).getWorldPosition(new T.Vector3()).y)
       pose(175,{gesture:'carrot',gestureAge:145})
+      const before=elbows()
       const gap = () => wrist('L').y-wrist('R').y
       const first=gap()
       pose(175,{gesture:'carrot',gestureAge:350})
       check(first*gap()<-.06,'carrot beats '+[first,gap()])
+      const after=elbows()
+      check(before[0]*before[1]<0 && before.every((v,i)=>v*after[i]<0),'opposite forearms '+[before,after])
       pose(175,{leaning:1,palms:[{weight:1,y:.5,x:.095,z:3.2},{weight:1,y:.93,x:-.095,z:3.2}]})
       check(wrist('L').z>3 && wrist('R').z>3 && gap()<-.25,'stack '+[wrist('L').z,wrist('R').z,gap()])
       for(const firstPerson of [true,false]){

@@ -43,6 +43,44 @@ public final class Game extends Activity {
         return "https".equals(uri.getScheme()) && "sulgame.ai-ve.uk".equals(uri.getAuthority());
     }
 
+    private PermissionRequest pending;
+    private int requestId;
+
+    private void requestCapture(PermissionRequest request) {
+        String[] resources = request.getResources();
+        if (pending != null || resources.length != 1 || !allowed(request.getOrigin())
+                || game.getUrl() == null || !allowed(Uri.parse(game.getUrl()))) {
+            request.deny();
+            return;
+        }
+        String permission;
+        if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resources[0]))
+            permission = android.Manifest.permission.CAMERA;
+        else if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resources[0]))
+            permission = android.Manifest.permission.RECORD_AUDIO;
+        else {
+            request.deny();
+            return;
+        }
+        if (checkSelfPermission(permission) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            request.grant(resources);
+        } else {
+            pending = request;
+            requestPermissions(new String[]{permission}, ++requestId);
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
+        super.onRequestPermissionsResult(code, names, results);
+        if (pending == null || code != requestId) return;
+        PermissionRequest request = pending;
+        pending = null;
+        if (results.length == 1 && results[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+                && game.getUrl() != null && allowed(Uri.parse(game.getUrl())) && !isFinishing())
+            request.grant(request.getResources());
+        else request.deny();
+    }
+
     private void failed() {
         if (isFinishing() || isDestroyed() || offline != null) return;
         offline = new AlertDialog.Builder(this)
@@ -70,13 +108,20 @@ public final class Game extends Activity {
             });
         }
         WebSettings settings = game.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.2");
+        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.3");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        game.setWebChromeClient(new WebChromeClient());
+        game.setWebChromeClient(new WebChromeClient(){
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                requestCapture(request);
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pending == request) pending = null;
+            }
+        });
         game.setWebViewClient(new WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !allowed(request.getUrl());
@@ -119,6 +164,8 @@ public final class Game extends Activity {
     @Override protected void onDestroy() {
         if (offline != null) offline.dismiss();
         setContentView(new View(this));
+        if (pending != null) pending.deny();
+        pending = null;
         game.destroy();
         super.onDestroy();
     }

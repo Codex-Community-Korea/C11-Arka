@@ -1768,3 +1768,52 @@ dialog.room { width:min(94vw,650px); }
   #apk svg {width:16px;height:16px}
 }
 @media(max-height:369px) { .invite-qr { width:min(100%,123px) } }
+
+/* Input settings share the saloon's dark wood and gold controls. */
+#sense { width:min(94vw, 555px); }
+#sense p, #senseError { margin:10px 0; font-size:14px; line-height:1.45; color:#e3dbcf; }
+#senseError { color:#ffa596; }
+#senseError:empty { display:none; }
+.sensors,.senseActions { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; align-items:center; }
+.senseActions { grid-template-columns:1fr 1.25fr; }
+#sense button:not(.close) { width:100%; margin:0; min-height:38px; }
+.sensors button + button { margin-top:6px !important; }
+#sense [aria-pressed=true], .senseOpen.live { color:var(--gold); border-color:var(--gold); }
+.senseOpen.live:before { content:"●"; color:#81de9e; font-size:11px; }
+#resetPose { background:none; text-decoration:underline; font-size:13px; }
+.mirror { position:relative; display:grid; place-items:center; overflow:hidden; background:#100d0b;
+  aspect-ratio:1.6; border-radius:12px; color:#cfbfad; font-size:14px; text-align:center; }
+.mirror video { position:absolute; width:100%; height:100%; object-fit:fill; transform:scaleX(-1); }
+.mirror video:not([hidden]) + span { display:none; }
+.mirror:has(video:not([hidden])):before { content:""; position:absolute; inset:0 35%; z-index:1; border-inline:1px dashed #ffffff92; }
+#reaction,#senseHint { background:#120e0bf0; color:var(--gold); font-weight:700; padding:4px 9px; border-radius:6px; font-size:14px; position:absolute; z-index:2; pointer-events:none; }
+#reaction { bottom:5px; }
+#senseHint { left:8px; bottom:calc(100% + 6px); max-width:55%; }
+#loud { width:100%; height:12px; }
+#play.cheer #board { filter:brightness(1.12) saturate(1.18); }
+@media(max-height:530px) {
+ #sense { width:min(94vw, 600px); padding:10px 15px; }
+ #sense p, #senseError, #reaction, #senseHint { font-size:12px; margin:4px 0; line-height:1.28; }
+ #sense .top { margin:0; }
+ #sense button:not(.close) { min-height:28px; padding:4px; }
+ .sensors { grid-template-columns:1fr 1.6fr; }
+ .sensors button + button { margin-top:4px !important; }
+ .mirror { max-height:35vh; margin:auto; }
+}
+#sense .shareChoice {display:flex; align-items:center; gap:7px; color:var(--gold); font-size:clamp(12px,3vh,14px); margin:6px 0 10px;}
+#sense #shareCam {appearance:auto; accent-color:var(--gold); width:18px; height:18px; min-height:0; margin:0;}
+#cameras {position:absolute; pointer-events:none; z-index:3; left:8px; top:var(--bar,62px); bottom:calc(var(--deck,25vh) + 34px); display:flex; flex-direction:column; gap:4px; align-items:start; width:clamp(115px,16vw,220px);}
+#cameras>div {height:calc((100% + 4px)/var(--tiles) - 4px); max-width:100%; aspect-ratio:1.6; position:relative; overflow:hidden; border:1px solid #ffffff80; border-radius:8px; background:#16130f; flex:none;}
+#cameras #selfCam {border-color:var(--gold);}
+#cameras :is(canvas,img,svg) {position:absolute; inset:0; width:100%; height:100%; object-fit:contain;}
+#cameras svg {fill:none; stroke:#ffe079; stroke-dasharray:4 3; stroke-width:2; filter:drop-shadow(0 1px 2px black);}
+#cameras :is(b,span) {position:absolute; left:0; background:#100a07bf; padding:2px 5px; font-size:clamp(11px,1.7vh,15px); white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+#cameras b {top:0; border-bottom-right-radius:6px;}
+#cameras span {bottom:0; color:var(--gold); border-top-right-radius:6px;}
+#cameras>div {max-height:min(10vw,138px);}
+@media(max-height:520px) {
+ #cameras {bottom:calc(var(--deck,110px) + 26px); left:4px; gap:2px;}
+ #cameras>div {min-width:82px; aspect-ratio:1.6;}
+ #cameras :is(b,span){padding:0 3px;}
+ #cameras:has(>div:nth-child(5)) #selfCam span {display:none}
+}

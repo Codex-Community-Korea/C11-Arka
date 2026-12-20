@@ -820,7 +820,7 @@ export function makeScene(root) {
       const g = s.g
       const answer = g.answers?.[p.id]
       const elapsed = answer ? now - answer.at : -1
-      const berry = s.game === 0 && p.bot && elapsed >= 0 && answer.beat > 0 ? elapsed / answer.beat : -1
+      const berry = s.game === 0 && elapsed >= 0 && answer.beat > 0 ? elapsed / answer.beat : -1
       const gesture = s.game === 7 && elapsed >= 0 && elapsed < 760 ? answer.gesture : null
       const destination =
         gesture?.kind === 'send'
@@ -904,6 +904,11 @@ export function makeScene(root) {
         if (struck && ev.type === 'clap' && s.game !== 7 && s.game !== 4 && s.game !== 0) motion.clap = t
         if (struck && ev.type === 'good' && s.game !== 7 && s.game !== 0) motion.good = t
       }
+      // Drive the avatar from the accepted answer already shared by the host.
+      const claps = s.game === 8 && elapsed >= 0 && elapsed < 1150
+        ? ['👏', '👏👏', '👏👏👏'].indexOf(answer.text) + 1 : 0
+      const clapAge = claps ? elapsed - Math.min(claps - 1, Math.floor(elapsed / 340)) * 340
+        : berry >= 0 && !p.bot ? elapsed : motion.clap === undefined ? -1 : t - motion.clap
       const talker = s.players.findIndex((q) => q.id === ev?.reply?.id)
       const glance = age > 1700 + delay && age < 2380 + delay && talker >= 0 && i !== talker
       const gazeTarget =
@@ -940,7 +945,7 @@ export function makeScene(root) {
         celebrate: motion.celebrate === undefined ? -1 : t - motion.celebrate,
         toast: t - since,
         point: motion.point === undefined ? -1 : t - motion.point,
-        clap: motion.clap === undefined ? -1 : t - motion.clap,
+        clap: clapAge,
         good: motion.good === undefined ? -1 : t - motion.good,
       })
       cup.visible = !!seat.person

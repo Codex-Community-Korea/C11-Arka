@@ -12,7 +12,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://sulgame.ai-ve.uk/"
 MANIFEST = Path(__file__).with_name("assets.json")
-APK = "submissions/Sulgame-1.2.apk"
+
 
 
 def fetch(relative, expected):
@@ -21,7 +21,7 @@ def fetch(relative, expected):
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"{relative} 파일이 배포본과 다릅니다. 기존 파일을 보존했습니다.")
         return
-    url = BASE + ("download/Sulgame-1.2.apk" if relative == APK else relative)
+    url = BASE + ("download/" + path.name if relative.startswith("submissions/") else relative)
     request = Request(url, headers={"User-Agent": "SulgameSetup/1.2"})
     for attempt in range(3):
         try:

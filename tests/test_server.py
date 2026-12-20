@@ -168,11 +168,44 @@ def test_android_links_and_installer(client, tmp_path, monkeypatch):
     assert target["package_name"] == "uk.ai_ve.sulgame"
     assert len(target["sha256_cert_fingerprints"][0].split(":")) == 32
     # A clean checkout can run unit tests offline, before first launch.
-    if not (api.ROOT / "submissions/Sulgame-1.2.apk").is_file():
+    if not (api.ROOT / "submissions/Sulgame-1.3.apk").is_file():
         monkeypatch.setattr(api, "ROOT", tmp_path)
         (tmp_path / "submissions").mkdir()
-        (tmp_path / "submissions/Sulgame-1.2.apk").write_bytes(b"PK-test")
-    apk = client.get("/download/Sulgame-1.2.apk")
+        (tmp_path / "submissions/Sulgame-1.3.apk").write_bytes(b"PK-test")
+    apk = client.get("/download/Sulgame-1.3.apk")
     assert apk.status_code == 200 and apk.content.startswith(b"PK")
     assert "attachment" in apk.headers["content-disposition"]
     assert client.get("/download/Arka-Final.pdf").status_code == 404
+
+
+def test_private_take_disabled_by_default(client):
+    assert client.get("/shoot").status_code == 200
+    assert client.post("/shoot", headers={"origin":"http://testserver","x-take":"x"*32}).status_code == 403
+    assert client.get("/recording").status_code == 404
+
+
+def test_camera_frames_require_locked_room_and_server_identity(client):
+    import base64
+    # This is a frame header fixture, not a photograph.
+    jpg = bytes.fromhex("ffd8ffc0000b080050008001011100ffd9")
+    frame = base64.b64encode(jpg).decode()
+    with client.websocket_connect("/ws") as host:
+        hello(host)
+        code = host.receive_json()["code"]
+        with client.websocket_connect("/ws") as guest:
+            pid = hello(guest, "손님", code)["id"]
+            host.receive_json()
+            guest.receive_json()
+            spoofed = {"type":"camera", "frame":frame, "from":"someone_else"}
+            guest.send_json(spoofed)
+            guest.send_json({"type":"ping"})
+            assert guest.receive_json()["type"] == "pong"
+            host.send_json({"type":"lock"})
+            assert host.receive_json()["type"] == "locked"
+            guest.send_json(spoofed)
+            assert host.receive_json() == {"type":"camera","from":pid,"frame":frame}
+            guest.send_json({"type":"camera","frame":None})
+            assert host.receive_json() == {"type":"camera","from":pid,"frame":None}
+            host.send_json({"type":"camera","frame":"bad-url"})
+            guest.send_json({"type":"ping"})
+            assert guest.receive_json()["type"] == "pong"

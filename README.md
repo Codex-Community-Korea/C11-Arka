@@ -2,7 +2,7 @@
 
 **Campus War: AI Game Build · 2026년 12월 20일 · 서울대학교 39동 · C조 11팀 Arka**
 
-[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=vtyNocFFxMM) · [Android APK 1.2](https://sulgame.ai-ve.uk/download/Sulgame-1.2.apk) · [서버 상태](https://sulgame.ai-ve.uk/health)
+[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=vtyNocFFxMM) · [Android APK 1.3](https://sulgame.ai-ve.uk/download/Sulgame-1.3.apk) · [서버 상태](https://sulgame.ai-ve.uk/health)
 
 친구들과 한 테이블에 둘러앉아 열 가지 한국 술자리 게임을 겨룬다. 회복 아이템을 사면 순위가 내려간다. 포인트를 지킬지 다음 벌칙에 대비할지 결정하는 파티 게임이다. 모든 벌칙은 화면 안에서 끝나며 실제 음주는 필요 없다.
 
@@ -28,7 +28,7 @@ python3 -m pip install -r requirements.txt
 python3 -m server
 ```
 
-**첫 실행에는 인터넷 연결이 필요하다.** 배경·캐릭터 질감·게임 데이터와 라이선스는 저장소에 포함했다. 3D 모델 6개, MP3 29개, 웹폰트 2개, 서명된 APK 1개는 첫 기동 때 게임 서버에서 내려받는다. 총 약 23 MiB다. `server/assets.json`의 SHA-256과 일치하는 파일만 설치한다. 이후 같은 버전은 로컬에서 실행한다. 연결이 끊기면 같은 명령을 다시 실행해 빠진 파일만 받는다. 기존 파일이 달라진 경우 해당 파일을 별도로 보관한 뒤 다시 실행하면 된다. 시연 전에 `python3 -m server.assets`로 미리 준비할 수 있다.
+**첫 실행에는 인터넷 연결이 필요하다.** 배경·캐릭터 질감·게임 데이터와 라이선스는 저장소에 포함했다. 3D 모델 6개, MP3 29개, 웹폰트 2개, 서명된 APK 2개는 첫 기동 때 게임 서버에서 내려받는다. 총 약 23 MiB다. `server/assets.json`의 SHA-256과 일치하는 파일만 설치한다. 이후 같은 버전은 로컬에서 실행한다. 연결이 끊기면 같은 명령을 다시 실행해 빠진 파일만 받는다. 기존 파일이 달라진 경우 해당 파일을 별도로 보관한 뒤 다시 실행하면 된다. 시연 전에 `python3 -m server.assets`로 미리 준비할 수 있다.
 
 기본 주소는 <http://localhost:8640>이다. 포트가 이미 사용 중이면 `PORT=8641 python3 -m server`로 바꿀 수 있다. Windows에서는 가상환경을 `.venv\Scripts\activate`로 활성화한다. 기본 DB는 사용자 홈의 `.local/share/sulgame/rank.sqlite3`이다. 다른 위치는 환경변수 `MT_DB`에 파일 경로를 지정한다. 방 정보는 프로세스 메모리에 있으므로 한 프로세스로 운영한다. 공개 서버는 기존 8640 서비스를 유지하기 위해 8642와 별도 DB를 사용한다.
 
@@ -85,13 +85,13 @@ python3 -m server
 
 ### Android 앱
 
-Android 9 이상에서 인터넷과 최신 Android System WebView가 필요하다. 앱 1.2는 가로 방향으로만 열리며 양쪽으로 회전할 수 있다. 오른쪽에 최대 여섯 명의 체력과 취기가 표시된다. 앱은 https://sulgame.ai-ve.uk/ 에 연결하며 웹과 같은 방에 입장한다. 접속에는 별도 계정이 필요 없다. 기기에서 연결이 끊어지면 네트워크 상태를 확인하고 다시 연결한다. APK의 서명과 정렬은 검사했으며 실제 Android 기기에서의 설치와 실행은 검증하지 못했다.
+Android 9 이상에서 인터넷과 최신 Android System WebView가 필요하다. 앱 1.3는 가로 방향으로만 열리며 양쪽으로 회전할 수 있다. 오른쪽에 최대 여섯 명의 체력과 취기가 표시된다. 앱은 https://sulgame.ai-ve.uk/ 에 연결하며 웹과 같은 방에 입장한다. 접속에는 별도 계정이 필요 없다. 기기에서 연결이 끊어지면 네트워크 상태를 확인하고 다시 연결한다. APK의 서명과 정렬은 검사했으며 실제 Android 기기에서의 설치와 실행은 검증하지 못했다.
 
-홈의 **APK 다운로드**를 누르면 안드로이드 1.2 설치 파일을 받는다. 1.1 사용자는 업데이트해야 한다. 설치한 기기에서 안드로이드가 도메인을 인증하고 지원 링크 열기가 켜져 있으면 초대 QR로 앱이 열리고 방 코드와 난이도가 채워진다. 앱이 없거나 QR 리더가 자체 브라우저로 열면 웹에서 같은 방에 입장할 수 있다. 모바일 웹은 가로로 표시한다. 세로 잠금 상태에서는 화면 안에서 게임을 90도 돌려 가로로 플레이할 수 있다.
+홈의 **APK 다운로드**를 누르면 안드로이드 1.3 설치 파일을 받는다. 카메라와 마이크를 쓰려면 1.2 이하에서 업데이트해야 한다. 설치한 기기에서 안드로이드가 도메인을 인증하고 지원 링크 열기가 켜져 있으면 초대 QR로 앱이 열리고 방 코드와 난이도가 채워진다. 앱이 없거나 QR 리더가 자체 브라우저로 열면 웹에서 같은 방에 입장할 수 있다. 모바일 웹은 가로로 표시한다. 세로 잠금 상태에서는 화면 안에서 게임을 90도 돌려 가로로 플레이할 수 있다.
 
-배포할 때 `submissions/Sulgame-1.2.apk`를 서버에 둔다. FastAPI는 이 파일만 `/download/Sulgame-1.2.apk`로 제공한다. `/.well-known/assetlinks.json`의 SHA-256 지문은 기존 서명 인증서와 일치해야 한다. 모바일 초대, 화면 회전과 다운로드 검증은 테스트 서버에서 `python3 tests/mobile_entry.py`로 실행한다.
+배포할 때 `submissions/Sulgame-1.3.apk`를 서버에 둔다. FastAPI는 이 파일을 `/download/Sulgame-1.3.apk`로 제공한다. `/.well-known/assetlinks.json`의 SHA-256 지문은 기존 서명 인증서와 일치해야 한다. 모바일 초대, 화면 회전과 다운로드 검증은 테스트 서버에서 `python3 tests/mobile_entry.py`로 실행한다.
 
-빌드에는 JDK 17과 Android SDK 플랫폼 35, 빌드 도구 34.0.0이 필요하다. JAVA_HOME과 ANDROID_HOME을 지정하고 저장소 밖의 비공개 서명 디렉터리 SIGNING_DIR에 game.p12와 암호 파일 pass를 준비한다. android/build.sh를 실행하면 submissions/Sulgame-1.2.apk를 만든다. 직접 빌드할 때는 기존 APK를 별도로 보관한다. 배포본과 다른 서명으로 다시 빌드했다면 서버의 앱 링크 인증서 지문과 파일 검증 목록도 해당 빌드에 맞게 갱신해야 한다. ARM Linux에서는 AAPT2에 실행 래퍼, ANDROID_QEMU와 ANDROID_X86ROOT에 x86 도구용 실행기와 라이브러리 경로를 지정할 수 있다.
+빌드에는 JDK 17과 Android SDK 플랫폼 35, 빌드 도구 34.0.0이 필요하다. JAVA_HOME과 ANDROID_HOME을 지정하고 저장소 밖의 비공개 서명 디렉터리 SIGNING_DIR에 game.p12와 암호 파일 pass를 준비한다. android/build.sh를 실행하면 submissions/Sulgame-1.3.apk를 만든다. 직접 빌드할 때는 기존 APK를 별도로 보관한다. 배포본과 다른 서명으로 다시 빌드했다면 서버의 앱 링크 인증서 지문과 파일 검증 목록도 해당 빌드에 맞게 갱신해야 한다. ARM Linux에서는 AAPT2에 실행 래퍼, ANDROID_QEMU와 ANDROID_X86ROOT에 x86 도구용 실행기와 라이브러리 경로를 지정할 수 있다.
 
 ## 검증
 
@@ -153,3 +153,24 @@ The data used in this project was obtained from mocap.cs.cmu.edu. The database w
 | SQLite | [SQLite](https://www.sqlite.org/copyright.html) | 퍼블릭 도메인, Python 표준 라이브러리로 기록 저장 |
 | 수도권 역명 | [서울시 노선도](https://english.seoul.go.kr/wp-content/uploads/2025/09/route-map.pdf) | 노선과 역명 사실 확인용. 도면과 디자인은 사용하지 않음 |
 | pytest · HTTPX · Playwright | [pytest](https://github.com/pytest-dev/pytest) · [HTTPX](https://github.com/encode/httpx) · [Playwright](https://github.com/microsoft/playwright-python) | MIT · BSD-3-Clause · Apache-2.0, 개발 검증 전용 |
+
+## 실감 모드
+
+브라우저에서 카메라와 마이크를 쓰려면 HTTPS 또는 localhost로 접속한다.
+
+첫 화면의 **실감 모드** 또는 게임 중 **실감**을 누른다. 카메라와 마이크는 원하는 것만 따로 켠다. 카메라를 고정하고 손을 내린 상태에서 얼굴을 중앙에 맞춘다. ‘기준 자세 다시 잡기’를 누르고 잠시 멈춘 뒤 미리보기에서 동작을 시험한다. 마이크를 쓸 때는 스피커 소리가 들어가지 않도록 이어폰을 권장한다. 게임 중 설정을 열어도 제한 시간은 흐른다.
+
+| 게임 | 동작 |
+|---|---|
+| 딸기 | 표시된 박자에 박수를 친다. 카메라만 켰다면 화면 양옆에서 두 손을 가슴 앞으로 모은다. |
+| 369 | 박수는 약 0.2~0.3초 간격으로 친다. 0.325초 동안 다음 소리가 없으면 횟수가 확정된다. 숫자는 터치한다. |
+| 아파트 | 미리보기의 왼쪽과 오른쪽에 차례로 한 손씩 내민다. 층을 셀 때는 자기 차례에 한 손을 다시 올린다. 층수는 버튼으로 정한다. |
+| 눈치게임 | 일어서서 중앙 상단에 움직임을 만들거나 큰 소리로 외친다. 외친 단어의 뜻은 구별하지 않는다. |
+| 바니바니 | 1·2박에 나를 향해 양손을 두 번 오므리고 3·4박에는 상대에게 뻗어 두 번 더 오므린다. 화면 왼쪽부터 지목 버튼 순서대로 양손 중심 위치를 판정한다. 양옆은 한 팔은 ㄴ, 다른 팔은 ㄱ으로 꺾고 박자에 맞춰 바꾼다. 카메라는 두 손의 윤곽 변화와 상대 높이로 동작을 추정한다. 지목은 이름을 눌러도 된다. |
+| 두부 | 한 손을 화면 한쪽에 세우고 손가락 사이를 벌린 채 4박에 맞춘다. 3모도 그대로 판정되므로 미리보기에서 인식 결과를 먼저 확인한다. |
+
+Codex로 브라우저의 영상 차분과 손 윤곽 분석, Web Audio의 순간음과 지속음 판별을 구현했다. 외부 모델은 쓰지 않는다. 카메라를 켜면 왼쪽에 자신의 화면과 동작별 점선이 표시된다. 멀티플레이에서 영상 공유에 동의한 사람만 경기 중 방 참가자에게 작은 미리보기 영상을 보낸다. 서버는 영상을 저장하지 않으며 마이크 소리는 기기에서만 처리한다. 별도의 일회용 촬영 페이지에서 직접 녹화에 동의한 경우에만 영상과 소리를 편집용 비공개 저장소에 올린다. 딸기와 369의 캐릭터 동작도 판정된 답을 따른다. 동시에 두 장치를 켜면 마이크만 박수를 센다. 기기 흔들림, 역광, 여러 사람의 움직임, 주변 소리와 렌더링 지연으로 입력이 틀리거나 빠질 수 있다.
+
+터치 버튼은 계속 쓸 수 있다. **터치만 사용**을 누르거나 탭을 숨기거나 경기를 종료하면 장치 사용이 끝난다. 재접속 시 기본값은 터치다.
+
+`npm test`는 합성 영상과 음량으로 입력을 확인한다. 로컬 서버를 띄운 뒤 `BASE=http://127.0.0.1:8658 python3 tests/motion.py`와 `BASE=http://127.0.0.1:8658 python3 tests/motion_play.py`로 Chromium에서 장치 권한, 카메라 좌우 입력, 박수와 종료 처리를 확인한다. 테스트에 실제 카메라와 마이크는 필요 없다.
