@@ -10,7 +10,7 @@ jar="$ANDROID_HOME/platforms/android-35/android.jar"
 aapt="${AAPT2:-$tools/aapt2}"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-out="$(pwd)/../submissions/Sulgame-1.5.apk"
+out="$(pwd)/../submissions/Sulgame-1.6.apk"
 mkdir -p ../submissions "$tmp/classes"
 "$aapt" compile --dir res -o "$tmp/res.zip"
 "$aapt" link -I "$jar" --manifest AndroidManifest.xml -o "$tmp/game.apk" "$tmp/res.zip"

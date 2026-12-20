@@ -43,5 +43,6 @@
   "submissions/Sulgame-1.5.apk": "bdb7adb2143258bd90a8b40a4201591772d0e72ac4b3b9bd0786f29f2de97b1d",
   "static/vendor/ggml-tiny-q5_1.bin": "818710568da3ca15689e31a743197b520007872ff9576237bda97bd1b469c3d7",
   "static/vendor/whisper-tiny.js": "48d9594c04f7497e041f5e476553f255f2547a627b3b1e53825daa11542ec726",
-  "static/vendor/whisper-tiny.wasm": "b27cccd23e8a987838d845f84d18cbb9b491a955083dc8dd6e3fc879607006d8"
+  "static/vendor/whisper-tiny.wasm": "b27cccd23e8a987838d845f84d18cbb9b491a955083dc8dd6e3fc879607006d8",
+  "submissions/Sulgame-1.6.apk": "5b15cd0f05b17bab6c0a72bee3b7b06c36b251eae4938a0ab0419dac457198bb"
 }

@@ -2,7 +2,7 @@
 
 **Campus War: AI Game Build · 2026년 12월 20일 · 서울대학교 39동 · C조 11팀 Arka**
 
-[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=VM0odJWEGQU) · [Android APK 1.5](https://sulgame.ai-ve.uk/download/Sulgame-1.5.apk?v=6) · [서버 상태](https://sulgame.ai-ve.uk/health)
+[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=VM0odJWEGQU) · [Android APK 1.6](https://sulgame.ai-ve.uk/download/Sulgame-1.6.apk?v=7) · [서버 상태](https://sulgame.ai-ve.uk/health)
 
 친구들과 한 테이블에 둘러앉아 열 가지 한국 술자리 게임을 겨룬다. 회복 아이템을 사면 순위가 내려간다. 포인트를 지킬지 다음 벌칙에 대비할지 결정하는 파티 게임이다. 모든 벌칙은 화면 안에서 끝나며 실제 음주는 필요 없다.
 
@@ -28,7 +28,7 @@ python3 -m pip install -r requirements.txt
 python3 -m server
 ```
 
-**첫 실행에는 인터넷 연결이 필요하다.** 배경·캐릭터 질감·게임 데이터와 라이선스는 저장소에 포함했다. 3D 모델 6개, MP3 29개, 웹폰트 2개, 음성 인식용 발음 자료 1개, Whisper Tiny 모델과 실행 파일, 서명된 APK 4개는 첫 기동 때 게임 서버에서 내려받는다. 총 약 55 MiB다. `server/assets.json`의 SHA-256과 일치하는 파일만 설치한다. 이후 같은 버전은 로컬에서 실행한다. 연결이 끊기면 같은 명령을 다시 실행해 빠진 파일만 받는다. 기존 파일이 달라진 경우 해당 파일을 별도로 보관한 뒤 다시 실행하면 된다. 시연 전에 `python3 -m server.assets`로 미리 준비할 수 있다.
+**첫 실행에는 인터넷 연결이 필요하다.** 배경·캐릭터 질감·게임 데이터와 라이선스는 저장소에 포함했다. 3D 모델 6개, MP3 29개, 웹폰트 2개, 음성 인식용 발음 자료 1개, Whisper Tiny 모델과 실행 파일, 서명된 APK 5개는 첫 기동 때 게임 서버에서 내려받는다. 총 약 55 MiB다. `server/assets.json`의 SHA-256과 일치하는 파일만 설치한다. 이후 같은 버전은 로컬에서 실행한다. 연결이 끊기면 같은 명령을 다시 실행해 빠진 파일만 받는다. 기존 파일이 달라진 경우 해당 파일을 별도로 보관한 뒤 다시 실행하면 된다. 시연 전에 `python3 -m server.assets`로 미리 준비할 수 있다.
 
 기본 주소는 <http://localhost:8640>이다. 포트가 이미 사용 중이면 `PORT=8641 python3 -m server`로 바꿀 수 있다. Windows에서는 가상환경을 `.venv\Scripts\activate`로 활성화한다. 기본 DB는 사용자 홈의 `.local/share/sulgame/rank.sqlite3`이다. 다른 위치는 환경변수 `MT_DB`에 파일 경로를 지정한다. 방 정보는 프로세스 메모리에 있으므로 한 프로세스로 운영한다. 공개 서버는 기존 8640 서비스를 유지하기 위해 8642와 별도 DB를 사용한다.
 
@@ -109,13 +109,13 @@ python3 -m server
 
 ### Android 앱
 
-Android 9 이상에서 인터넷과 최신 Android System WebView가 필요하다. 앱 1.5는 가로 방향으로만 열리며 양쪽으로 회전할 수 있다. 오른쪽에 최대 여섯 명의 체력과 취기가 표시된다. 앱은 https://sulgame.ai-ve.uk/ 에 연결하며 웹과 같은 방에 입장한다. 접속에는 별도 계정이 필요 없다. 기기에서 연결이 끊어지면 네트워크 상태를 확인하고 다시 연결한다. Android 14 에뮬레이터에서 1.4 위에 1.5를 업데이트 설치해 권한 요청과 거절 후 재허용, 재실행 후 입장 시 두 장치 자동 연결을 확인했다. 실제 휴대폰의 기종별 동작은 별도 확인이 필요하다.
+Android 9 이상에서 인터넷과 최신 Android System WebView가 필요하다. 앱 1.6은 가로 방향으로만 열리며 양쪽으로 회전할 수 있다. 오른쪽에 최대 여섯 명의 체력과 취기가 표시된다. 앱은 https://sulgame.ai-ve.uk/ 에 연결하며 웹과 같은 방에 입장한다. 접속에는 별도 계정이 필요 없다. 기기에서 연결이 끊어지면 네트워크 상태를 확인하고 다시 연결한다. Android 14 에뮬레이터에서 1.4 위에 1.5를 업데이트 설치해 권한 요청과 거절 후 재허용, 재실행 후 입장 시 두 장치 자동 연결을 확인했다. 실제 휴대폰의 기종별 동작은 별도 확인이 필요하다.
 
-홈의 **APK 다운로드**를 누르면 안드로이드 1.5 설치 파일을 받는다. 첫 실행에서 권한 요청을 선택한다. 거절했으면 실감 모드의 앱 권한 설정에서 카메라와 마이크를 허용한다. 설치한 기기에서 안드로이드가 도메인을 인증하고 지원 링크 열기가 켜져 있으면 초대 QR로 앱이 열리고 방 코드와 난이도가 채워진다. 앱이 없거나 QR 리더가 자체 브라우저로 열면 웹에서 같은 방에 입장할 수 있다. 모바일 웹은 가로로 표시한다. 세로 잠금 상태에서는 화면 안에서 게임을 90도 돌려 가로로 플레이할 수 있다.
+홈의 **APK 다운로드**를 누르면 안드로이드 1.6 설치 파일을 받는다. 앱 시작 시 아직 허용하지 않은 카메라와 마이크 권한을 요청한다. Android가 요청 창을 차단하면 앱 설정 열기를 누른다. 거절했으면 실감 모드의 앱 권한 설정에서 카메라와 마이크를 허용한다. 설치한 기기에서 안드로이드가 도메인을 인증하고 지원 링크 열기가 켜져 있으면 초대 QR로 앱이 열리고 방 코드와 난이도가 채워진다. 앱이 없거나 QR 리더가 자체 브라우저로 열면 웹에서 같은 방에 입장할 수 있다. 모바일 웹은 가로로 표시한다. 세로 잠금 상태에서는 화면 안에서 게임을 90도 돌려 가로로 플레이할 수 있다.
 
-배포할 때 `submissions/Sulgame-1.5.apk`를 서버에 둔다. FastAPI는 이 파일을 `/download/Sulgame-1.5.apk?v=6`로 제공한다. `/.well-known/assetlinks.json`의 SHA-256 지문은 기존 서명 인증서와 일치해야 한다. 모바일 초대, 화면 회전과 다운로드 검증은 테스트 서버에서 `python3 tests/mobile_entry.py`로 실행한다.
+배포할 때 `submissions/Sulgame-1.6.apk`를 서버에 둔다. FastAPI는 이 파일을 `/download/Sulgame-1.6.apk?v=7`로 제공한다. `/.well-known/assetlinks.json`의 SHA-256 지문은 기존 서명 인증서와 일치해야 한다. 모바일 초대, 화면 회전과 다운로드 검증은 테스트 서버에서 `python3 tests/mobile_entry.py`로 실행한다.
 
-빌드에는 JDK 17과 Android SDK 플랫폼 35, 빌드 도구 34.0.0이 필요하다. JAVA_HOME과 ANDROID_HOME을 지정하고 저장소 밖의 비공개 서명 디렉터리 SIGNING_DIR에 game.p12와 암호 파일 pass를 준비한다. android/build.sh를 실행하면 submissions/Sulgame-1.5.apk를 만든다. 직접 빌드할 때는 기존 APK를 별도로 보관한다. 배포본과 다른 서명으로 다시 빌드했다면 서버의 앱 링크 인증서 지문과 파일 검증 목록도 해당 빌드에 맞게 갱신해야 한다. ARM Linux에서는 AAPT2에 실행 래퍼, ANDROID_QEMU와 ANDROID_X86ROOT에 x86 도구용 실행기와 라이브러리 경로를 지정할 수 있다.
+빌드에는 JDK 17과 Android SDK 플랫폼 35, 빌드 도구 34.0.0이 필요하다. JAVA_HOME과 ANDROID_HOME을 지정하고 저장소 밖의 비공개 서명 디렉터리 SIGNING_DIR에 game.p12와 암호 파일 pass를 준비한다. android/build.sh를 실행하면 submissions/Sulgame-1.6.apk를 만든다. 직접 빌드할 때는 기존 APK를 별도로 보관한다. 배포본과 다른 서명으로 다시 빌드했다면 서버의 앱 링크 인증서 지문과 파일 검증 목록도 해당 빌드에 맞게 갱신해야 한다. ARM Linux에서는 AAPT2에 실행 래퍼, ANDROID_QEMU와 ANDROID_X86ROOT에 x86 도구용 실행기와 라이브러리 경로를 지정할 수 있다.
 
 ## 검증
 

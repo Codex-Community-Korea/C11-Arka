@@ -41,7 +41,7 @@ public final class Game extends Activity {
         if (offline != null) offline.dismiss();
         setIntent(intent);
         entry = next;
-        game.loadUrl(entry);
+        if (!starting) game.loadUrl(entry);
     }
     private AlertDialog offline;
 
@@ -54,7 +54,7 @@ public final class Game extends Activity {
     private final ArrayDeque<PermissionRequest> captures = new ArrayDeque<>();
     private PermissionRequest pending;
     private static final int SETUP = 41, CAPTURE = 42;
-    private boolean asking;
+    private boolean asking, starting;
 
     private boolean trusted(PermissionRequest request) {
         return !isFinishing() && !isDestroyed() && allowed(request.getOrigin())
@@ -99,36 +99,42 @@ public final class Game extends Activity {
             .setPositiveButton("앱 설정 열기", (d,w) -> appSettings())
             .setNegativeButton("터치로 계속", null).show();
     }
-    private void offerSetup() {
-        if (getPreferences(MODE_PRIVATE).getBoolean("offered15", false)
-            || (checkSelfPermission(CAMERA) == PERMISSION_GRANTED
-                && checkSelfPermission(RECORD_AUDIO) == PERMISSION_GRANTED)) return;
-        new AlertDialog.Builder(this)
-            .setTitle("실감 모드를 준비할까요?")
-            .setMessage("카메라로 손동작을, 마이크로 구호와 박수를 인식해요. 허용한 뒤 홈의 실감 모드에서 켤 장치를 선택하세요.")
-            .setPositiveButton("권한 요청", (d,w) -> {
-                asking = true;
-                requestPermissions(new String[]{CAMERA, RECORD_AUDIO}, SETUP);
-            })
-            .setNegativeButton("나중에", null)
-            .setOnDismissListener(d -> getPreferences(MODE_PRIVATE).edit().putBoolean("offered15", true).apply())
-            .show();
+    // Ask Android before loading WebView, including after upgrades and revocation.
+    private void startGame() {
+        LinkedHashSet<String> missing = new LinkedHashSet<>();
+        for (String name : new String[]{CAMERA, RECORD_AUDIO}) {
+            if (checkSelfPermission(name) != PERMISSION_GRANTED) missing.add(name);
+        }
+        if (missing.isEmpty()) {
+            game.loadUrl(entry);
+            return;
+        }
+        starting = asking = true;
+        requestPermissions(missing.toArray(new String[0]), SETUP);
     }
     @Override public void onRequestPermissionsResult(int code, String[] names, int[] results) {
         super.onRequestPermissionsResult(code, names, results);
         if (code != SETUP && code != CAPTURE) return;
         asking = false;
+        if (code == SETUP) {
+            if (!starting || isFinishing() || isDestroyed()) return;
+            starting = false;
+            game.loadUrl(entry);
+            if (checkSelfPermission(CAMERA) != PERMISSION_GRANTED
+                    || checkSelfPermission(RECORD_AUDIO) != PERMISSION_GRANTED) explainPermissions();
+            return;
+        }
         PermissionRequest request = pending;
         pending = null;
         boolean ok = results.length > 0;
         for (int result : results) ok &= result == PERMISSION_GRANTED;
-        if (code == CAPTURE && request != null) {
+        if (request != null) {
             for (String res : request.getResources()) ok &= checkSelfPermission(permission(res)) == PERMISSION_GRANTED;
             if (ok && trusted(request)) request.grant(request.getResources());
             else request.deny();
         }
         nextCapture();
-        if (!ok && !asking && (request != null || code == SETUP)) explainPermissions();
+        if (!ok && !asking && request != null) explainPermissions();
     }
 
     private void failed() {
@@ -158,7 +164,7 @@ public final class Game extends Activity {
             });
         }
         WebSettings settings = game.getSettings();
-        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.5");
+        settings.setUserAgentString(settings.getUserAgentString() + " SulgameApp/1.6");
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
@@ -190,8 +196,7 @@ public final class Game extends Activity {
         });
         setContentView(surface);
         entry = invitation(getIntent());
-        game.loadUrl(entry);
-        offerSetup();
+        startGame();
     }
 
     @Override public void onWindowFocusChanged(boolean focused) {
