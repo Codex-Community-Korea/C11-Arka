@@ -2,7 +2,7 @@
 
 **Campus War: AI Game Build · 2026년 12월 20일 · 서울대학교 39동 · C조 11팀 Arka**
 
-[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=vtyNocFFxMM) · [Android APK 1.5](https://sulgame.ai-ve.uk/download/Sulgame-1.5.apk?v=6) · [서버 상태](https://sulgame.ai-ve.uk/health)
+[게임 시작](https://sulgame.ai-ve.uk) · [YouTube 시연 영상](https://www.youtube.com/watch?v=VM0odJWEGQU) · [Android APK 1.5](https://sulgame.ai-ve.uk/download/Sulgame-1.5.apk?v=6) · [서버 상태](https://sulgame.ai-ve.uk/health)
 
 친구들과 한 테이블에 둘러앉아 열 가지 한국 술자리 게임을 겨룬다. 회복 아이템을 사면 순위가 내려간다. 포인트를 지킬지 다음 벌칙에 대비할지 결정하는 파티 게임이다. 모든 벌칙은 화면 안에서 끝나며 실제 음주는 필요 없다.
 
