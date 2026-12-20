@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="uk.ai_ve.sulgame" android:versionCode="3" android:versionName="1.2">
+    <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <application android:allowBackup="false" android:usesCleartextTraffic="false"
+        android:hardwareAccelerated="true" android:label="술게임의 밤"
+        android:theme="@android:style/Theme.Material.NoActionBar"
+        android:icon="@drawable/night">
+        <activity android:name=".Game" android:exported="true" android:launchMode="singleTask" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="http"/>
+                <data android:scheme="https"/>
+                <data android:host="sulgame.ai-ve.uk" android:path="/"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

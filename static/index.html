@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#110c09">
+<title>술게임의 밤</title>
+<link rel="icon" href="/static/art/cheers.svg">
+<link rel="preload" as="image" href="/static/art/doors.webp">
+<link rel="stylesheet" href="/static/style.css?v=__VERSION__">
+<script type="importmap">__IMPORTS__</script>
+<script type="module">
+ // Give the whole game a landscape viewport, including dialogs and WebGL.
+ // Keep the same browsing context across rotations so the socket stays open.
+ if (window === top && (/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent) || navigator.maxTouchPoints > 1)) {
+   const frame = document.createElement('iframe')
+   frame.title = '술게임의 밤'
+   frame.id = 'landscape'
+   const url = new URL(location.href)
+   url.searchParams.set('view','landscape')
+   frame.src = url
+   document.body.replaceChildren(frame)
+ } else {
+   await import('/static/main.js?v=__VERSION__')
+ }
+</script>
+</head>
+<body>
+<main id="lobby">
+ <div id="hall">
+  <h1>술게임의 <span>밤</span></h1>
+  <div id="doors"></div>
+ </div>
+ <div class="invitation"><i></i>들어갈 방을 선택하세요<i></i></div>
+ <div class="notice"><strong>19세 이상 이용가</strong><span>이 게임은 음주를 조장하지 않습니다.</span></div>
+</main>
+<header id="nav">
+ <a id="apk" href="/download/Sulgame-1.2.apk" download="Sulgame-1.2.apk" aria-label="Android APK 다운로드">
+  <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>APK 다운로드
+ </a>
+ <nav>
+  <button data-do="rank" aria-label="랭킹" title="랭킹"><svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8Z M6 5H2q0 7 6 7M18 5h4q0 7-6 7M12 15v5M7 21h10"/></svg><span>랭킹</span></button>
+  <button data-do="help" aria-label="게임 방법" title="게임 방법"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .4-1 2M12 17v.2"/></svg><span>게임 방법</span></button>
+  <button data-do="sound" class="sound" aria-label="소리"></button>
+ </nav>
+</header>
+<section id="inside" hidden></section>
+<section id="play" hidden>
+ <div id="board"><div id="world"></div><canvas id="ghost" hidden></canvas></div>
+ <header class="gamebar">
+  <button data-do="leave" aria-label="나가기" title="나가기">‹</button>
+  <b id="round"></b><strong id="game"></strong>
+  <div class="spacer"></div>
+  <button data-do="view" id="view">전체 보기</button>
+  <button data-do="sound" class="sound" aria-label="소리"></button>
+  <button data-do="store" id="store">🛒 상점</button>
+ </header>
+ <aside id="roster"></aside>
+ <div id="callout"></div>
+ <div id="pocket"></div>
+ <footer id="controls">
+  <div id="prompt"></div>
+  <div id="timing"><i></i></div>
+  <div id="beats" hidden></div>
+  <div id="answers"></div>
+ </footer>
+</section>
+<section id="preparing" hidden>
+ <div>
+  <div class="embers" aria-hidden="true">✦　✦　✦</div>
+  <h2>방 생성중...</h2>
+  <p role="status" id="loadStatus">참가자를 확인하고 있어요</p>
+  <progress id="loadBar" max="6" value="0"></progress>
+  <p id="loadDetail">모두 준비되면 시작해요</p>
+  <button data-do="home">나가기</button>
+ </div>
+</section>
+<dialog id="dialog" aria-labelledby="heading"></dialog>
+<div role="status" id="toast" hidden></div>
+</body></html>

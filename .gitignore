@@ -1,0 +1,16 @@
+AGENTS.md
+.campus-war/
+__pycache__/
+.pytest_cache/
+.venv/
+*.sqlite*
+*.db*
+.env*
+node_modules/
+.publish.json
+_workspace/
+submissions/
+static/models/*.glb
+static/sounds/*.mp3
+static/chants/*.mp3
+static/vendor/*.woff2
